@@ -115,3 +115,12 @@ Puedes seleccionar un almacén de prueba o restaurado con `MEETINGAI_DATA_ROOT`.
 ### Extension de Opera en otra red Tailscale
 
 Para usar la extensión con tu propio equipo remoto, sustituye 'meetingai.example.test' por el nombre HTTPS de tu equipo en el manifiesto, bridge.js y worker.js antes de cargar la extensión. La configuración local sigue disponible.
+
+
+## Estado del proyecto
+
+Este proyecto de código abierto está en fase de pruebas.
+
+## Licencia
+
+El código del proyecto se publica bajo la [licencia MIT](LICENSE).
