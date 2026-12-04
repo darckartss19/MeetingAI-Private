@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+*.sqlite*
+*.db*
+*.wav
+*.mp3
+*.mp4
+*.log
+graphify-out/
+target/
+node_modules/
+dist/
+app/desktop/gen/schemas/

@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "MeetingAI Private · Detectar reuniones",
+  "version": "0.1.0",
+  "description": "Avisa a MeetingAI cuando detecta controles de una llamada abierta en Opera.",
+  "permissions": ["storage"],
+  "background": {"service_worker": "worker.js"},
+  "action": {"default_popup": "popup.html"},
+  "content_scripts": [
+    {
+      "matches": ["https://meet.google.com/*", "https://teams.microsoft.com/*", "https://teams.live.com/*", "https://teams.cloud.microsoft/*"],
+      "js": ["presence.js"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["http://meetingai.localhost/*", "https://meetingai.example.test/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

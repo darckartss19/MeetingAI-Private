@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeetingAI Private</title><link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
+<body class="locked"><aside class="sidebar">
+  <div class="brand"><span class="mark" aria-hidden="true">≋</span><div><strong>MeetingAI</strong><small>Private</small></div></div>
+  <button id="nav-meetings" class="nav active" type="button">Reuniones</button>
+  <button id="nav-calendar" class="nav" type="button">Calendario</button>
+  <div class="sidebottom"><button id="pair-device" class="nav" type="button" hidden>Conectar una Mac u otro equipo</button><button id="health" class="nav" type="button">Estado del equipo</button><button id="backup" class="nav" type="button">Guardar respaldo</button><button id="restore" class="nav" type="button">Restaurar respaldo</button><button id="theme" class="nav" type="button" aria-haspopup="dialog">Temas</button><span class="local">● Esta PC</span></div>
+</aside>
+<main><header class="pagehead"><div><h1 id="page-title">Reuniones</h1></div>
+  <div id="meeting-actions" class="row"><button id="record-tab" type="button">Grabar Teams o Meet</button><button id="record" type="button">Grabar micrófono</button><button id="import" class="primary" type="button">Importar archivo</button></div></header>
+  <p id="status" role="status" aria-live="polite" hidden></p>
+  <section id="detected-calls" class="card detected-calls" aria-label="Reuniones detectadas" aria-live="polite" hidden></section>
+  <details id="pending-audio" class="card detected-calls" hidden>
+    <summary>Grabaciones pendientes en Windows</summary>
+    <ul id="pending-audio-list"></ul>
+  </details>
+  <section id="access-panel" class="card" hidden>
+    <h2>Acceso privado a MeetingAI</h2><p id="access-help"></p>
+    <form id="access-form" hidden><label>Código de 8 dígitos<input name="code" inputmode="numeric" pattern="[0-9]{8}" maxlength="8" required autocomplete="one-time-code"></label>
+      <button class="primary" type="submit">Conectar este equipo</button></form>
+  </section>
+  <section id="meetings" class="workspace">
+    <aside class="card library">
+      <h2>Biblioteca</h2>
+      <label class="search-label" for="meeting-search">Buscar reuniones</label>
+      <input id="meeting-search" type="search" placeholder="Título de la reunión">
+      <ul id="meeting-list"></ul>
+    </aside>
+    <div id="detail" class="card detail">
+      <header class="meeting-header"><h2 id="meeting-title">Selecciona una reunión</h2><p id="meeting-date" class="muted"></p></header>
+      <div id="panels" hidden>
+        <div class="editor">
+        <div class="tabs" aria-label="Panel de la reunión">
+          <button type="button" data-panel="transcript">Transcripción</button>
+          <button type="button" data-panel="translation">Traducción</button>
+          <button type="button" data-panel="participants">Participantes</button>
+          <button id="focus-minute" type="button" aria-controls="panel-minute">Ver minuta</button>
+        </div>
+        <section id="panel-transcript" class="panel">
+          <div class="row"><label for="language">Idioma</label><select id="language"><option value="">Automático</option><option value="es">Español</option><option value="en">Inglés</option></select>
+          <button id="transcribe" class="primary" type="button">Transcribir</button><button id="cancel" type="button" hidden>Cancelar</button><button id="save-transcript" type="button" hidden>Guardar correcciones</button><button id="transcript-history" type="button">Revisiones</button></div><p id="work-status" class="muted" aria-live="polite"></p><progress id="work-progress" aria-label="Transcripción en curso" hidden></progress>
+          <audio id="player" controls hidden aria-label="Audio del segmento"></audio>
+          <div id="segment-filter" hidden><label class="search-label" for="segment-search">Buscar en la transcripción</label><input id="segment-search" type="search" placeholder="Palabra o frase"><p id="segment-matches" class="muted" aria-live="polite" hidden></p></div>
+          <ol id="segments"></ol>
+        </section>
+        <section id="panel-translation" class="panel" hidden><div class="row"><label for="target">Traducir a</label><select id="target"><option value="en">Inglés</option><option value="es">Español</option></select><button id="translate" class="primary" type="button">Traducir</button></div><ol id="translation-list"></ol></section>
+        <section id="panel-participants" class="panel" hidden><form id="people-form" class="people-grid">
+          <label>Nombre<input name="name" required maxlength="160"></label><label>Función<input name="role" maxlength="160"></label><label>Correo<input name="email" type="email" maxlength="254"></label><button class="primary" type="submit">Añadir</button></form><ul id="people"></ul></section>
+        </div>
+        <section id="panel-minute" class="minute-board" aria-labelledby="minute-heading"><div class="minute-heading"><h3 id="minute-heading" tabindex="-1">Minuta de la reunión</h3></div>
+          <div class="row"><button id="generate" class="primary" type="button">Generar borrador</button><button id="save-draft" type="button" hidden>Guardar borrador</button><button id="approve" type="button" hidden>Aprobar revisión</button><button id="history" type="button">Historial</button></div>
+          <p id="minute-status" class="muted"></p><div id="minute-content"></div>
+          <div id="exports" class="row" hidden><button type="button" data-export="txt">TXT</button><button type="button" data-export="docx">Word</button><button type="button" data-export="pdf">PDF</button><button id="email" type="button">Borrador de correo</button></div>
+        </section>
+        <button id="delete" class="danger" type="button">Borrar reunión</button>
+      </div>
+    </div>
+  </section>
+  <section id="calendar" class="card calendar" hidden>
+    <div class="calendar-toolbar row">
+      <button id="calendar-previous" type="button" aria-label="Mes anterior">‹</button>
+      <h2 id="calendar-month" aria-live="polite"></h2>
+      <button id="calendar-next" type="button" aria-label="Mes siguiente">›</button>
+      <button id="calendar-today" type="button">Hoy</button>
+    </div>
+    <div id="calendar-grid" class="calendar-grid" aria-label="Vista mensual"></div>
+    <div class="row calendar-toolbar">
+      <h3 id="calendar-agenda-title">Agenda</h3>
+      <button id="calendar-full-month" type="button" hidden>Ver mes completo</button>
+    </div>
+    <ul id="calendar-items"></ul>
+    <details id="calendar-sources">
+      <summary>Calendarios conectados</summary>
+      <div class="calendar-sources">
+        <section aria-label="Google Calendar">
+          <h3>Google Calendar</h3>
+          <p id="calendar-state" class="muted"></p>
+          <div class="row"><button id="calendar-ical-link" type="button" hidden>Conectar Google por iCal</button><button id="calendar-sync" type="button">Sincronizar Google</button><button id="calendar-link" type="button">Conectar con OAuth</button><button id="calendar-file-button" type="button" hidden>Importar ZIP o ICS</button><button id="meet-import" type="button" hidden>Importar transcripción de Meet</button><button id="calendar-unlink" type="button" hidden>Desconectar</button></div>
+          <input id="calendar-file" type="file" accept=".zip,.ics" hidden>
+        </section>
+        <section aria-label="Outlook Calendar">
+          <h3>Outlook Calendar</h3>
+          <p id="outlook-state" class="muted"></p>
+          <div class="row"><button id="outlook-link" type="button" hidden>Conectar Outlook</button><button id="outlook-sync" type="button" hidden>Sincronizar Outlook</button><button id="outlook-file-button" type="button" hidden>Importar ZIP o ICS</button><button id="outlook-unlink" type="button" hidden>Desconectar</button></div>
+          <input id="outlook-file" type="file" accept=".zip,.ics" hidden>
+        </section>
+      </div>
+    </details>
+    <details id="opera-setup">
+      <summary>Detectar cuando entro a una reunión en Opera</summary>
+      <p>Instala la extensión en el mismo Opera que usas para Teams o Meet. Luego activa <strong>Detectar reuniones en Opera</strong> en su menú.</p>
+      <ol><li>Descarga y descomprime la extensión.</li><li>Abre <code>opera://extensions</code>, activa el modo desarrollador y elige <strong>Cargar descomprimida</strong>.</li><li>Selecciona la carpeta <strong>meetingai-opera</strong> y recarga MeetingAI.</li></ol>
+      <button id="opera-download" type="button">Descargar extensión para Opera</button>
+      <p id="opera-state" class="muted" role="status"></p>
+    </details>
+  </section>
+</main>
+<dialog id="theme-dialog" aria-labelledby="theme-heading">
+  <h2 id="theme-heading">Temas</h2>
+  <div class="theme-grid">
+    <button type="button" class="theme-option" data-theme-option="obsidian" aria-pressed="false"><span class="theme-preview" aria-hidden="true"></span><span>Obsidian Studio<small>Oscuro</small></span></button>
+    <button type="button" class="theme-option" data-theme-option="alabaster" aria-pressed="false"><span class="theme-preview" aria-hidden="true"></span><span>Alabaster Executive<small>Claro</small></span></button>
+    <button type="button" class="theme-option" data-theme-option="emerald" aria-pressed="false"><span class="theme-preview" aria-hidden="true"></span><span>Emerald Forest<small>Oscuro</small></span></button>
+    <button type="button" class="theme-option" data-theme-option="terracotta" aria-pressed="false"><span class="theme-preview" aria-hidden="true"></span><span>Warm Paper &amp; Terracotta<small>Claro</small></span></button>
+    <button type="button" class="theme-option" data-theme-option="midnight" aria-pressed="false"><span class="theme-preview" aria-hidden="true"></span><span>Midnight Cyber-Indigo<small>Oscuro</small></span></button>
+  </div>
+  <button type="button" data-close="theme-dialog">Cerrar</button>
+</dialog>
+<dialog id="import-dialog"><form method="dialog" id="import-form"><h2>Importar grabación</h2><label>Archivo <input name="file" type="file" accept=".wav,.mp3,.mp4" required></label><label>Título <input name="title" required maxlength="200"></label><div class="row"><button type="button" data-close="import-dialog">Cancelar</button><button class="primary" type="submit">Importar</button></div></form></dialog>
+<dialog id="record-dialog">
+  <form method="dialog" id="record-form">
+    <h2 id="record-heading">Grabar micrófono</h2>
+    <label>Título <input name="title" required maxlength="200"></label>
+    <div id="record-tab-options" hidden>
+      <p>Selecciona la pestaña de la reunión y activa <strong>Compartir audio de la pestaña</strong>. MeetingAI guarda únicamente el audio.</p>
+      <label class="check"><input name="microphone" type="checkbox" checked> Incluir mi micrófono</label>
+    </div>
+    <label class="check"><input name="consent" type="checkbox" required> He informado a las personas presentes y tengo su consentimiento.</label>
+    <p id="record-status" role="status">Captura apagada.</p>
+    <p id="record-checkpoint" class="muted" role="status" hidden></p>
+    <div id="record-levels" hidden>
+      <label>Audio de la reunión <progress id="tab-level" max="100" value="0"></progress></label>
+      <label id="mic-level-row">Mi micrófono <progress id="mic-level" max="100" value="0"></progress></label>
+    </div>
+    <div class="row"><button id="record-close" type="button">Cerrar</button><button id="record-start" class="primary" type="submit">Empezar</button><button id="record-pause" type="button" hidden>Pausar</button><button id="record-stop" type="button" hidden>Detener y guardar</button></div>
+  </form>
+</dialog>
+<dialog id="ical-dialog"><form method="dialog" id="ical-form"><h2>Conectar calendario sin tarjeta</h2><ol><li>Abre Google Calendar en el navegador y entra en <strong>Configuración</strong>.</li><li>En <strong>Configuración de mis calendarios</strong>, selecciona tu calendario y abre <strong>Integrar calendario</strong>.</li><li>Copia la <strong>Dirección secreta en formato iCal</strong> y pégala aquí. Trátala como una contraseña.</li></ol><p><a href="https://calendar.google.com/calendar/u/0/r/settings" target="_blank" rel="noopener noreferrer">Abrir configuración de Google Calendar</a></p><label>Dirección secreta iCal <input name="url" type="password" autocomplete="off" maxlength="512" required></label><p id="ical-error" class="muted" role="status"></p><div class="row"><button type="button" data-close="ical-dialog">Cancelar</button><button id="ical-submit" class="primary" type="submit">Conectar y sincronizar</button></div></form></dialog>
+<dialog id="calendar-dialog"><form method="dialog" id="calendar-form"><h2>Conectar Google Calendar</h2><p>Una vez conectada, tu cuenta queda disponible en todos tus equipos autorizados de MeetingAI.</p><details><summary>¿Todavía no tienes el archivo de Google?</summary><ol><li>En Google Cloud, habilita Google Calendar API y, si quieres importar texto, Google Meet REST API.</li><li>Crea un cliente OAuth de tipo <strong>Aplicación de escritorio</strong> y descarga su archivo JSON.</li><li>Vuelve a esta pantalla, selecciona el archivo y autoriza el acceso de solo lectura.</li></ol><p><a target="_blank" rel="noopener noreferrer" href="https://console.cloud.google.com/apis/credentials">Abrir credenciales en Google Cloud</a></p></details><p id="calendar-connect-error" class="muted" role="status"></p><label>Credenciales OAuth <input name="credentials" type="file" accept=".json" required></label><label class="check"><input name="meet" type="checkbox"> Permitir importar transcripciones de Google Meet.</label><div class="row"><button type="button" data-close="calendar-dialog">Cancelar</button><button class="primary" type="submit">Continuar con Google</button></div></form></dialog>
+<dialog id="outlook-dialog"><form method="dialog" id="outlook-form">
+  <h2>Conectar Outlook Calendar</h2>
+  <p>Inicia sesión en Microsoft para permitir a MeetingAI leer tu calendario principal.</p>
+  <details><summary>Configurar el registro en Microsoft Entra</summary>
+    <ol><li>Registra una aplicación. Para una cuenta laboral de tu propia organización, elige un solo directorio y copia su identificador. Para Outlook personal, elige una opción que admita cuentas personales.</li><li>Añade la plataforma <strong>Aplicaciones móviles y de escritorio</strong> y registra <code id="outlook-callback"></code> como URI de redirección.</li><li>Añade el permiso delegado <strong>Calendars.ReadBasic</strong> de Microsoft Graph y copia el Id. de aplicación (cliente).</li></ol>
+    <a target="_blank" rel="noopener noreferrer" href="https://entra.microsoft.com/">Abrir Microsoft Entra</a>
+  </details>
+  <label>Id. de aplicación (cliente) <input name="client_id" required maxlength="36" autocomplete="off"></label>
+  <label>Id. de directorio, si registraste la app para una sola organización <input name="tenant_id" maxlength="36" autocomplete="off"></label>
+  <p id="outlook-error" class="muted" role="status"></p>
+  <div class="row"><button type="button" data-close="outlook-dialog">Cancelar</button><button class="primary" type="submit">Continuar con Microsoft</button></div>
+</form></dialog>
+<dialog id="meet-dialog"><form method="dialog" id="meet-form"><h2>Importar transcripción de Google Meet</h2><p>Importa el texto de una reunión terminada con transcripción disponible.</p><label>Enlace de Meet <input name="url" type="url" required maxlength="150" placeholder="https://meet.google.com/abc-defg-hij"></label><label>Título <input name="title" required maxlength="200"></label><div class="row"><button type="button" data-close="meet-dialog">Cancelar</button><button class="primary" type="submit">Importar texto</button></div></form></dialog>
+<dialog id="pair-dialog"><h2>Conectar otro equipo</h2><ol><li>En la Mac, conecta Tailscale a la misma red privada.</li><li>Abre el enlace y escribe este código.</li></ol><a id="pair-url" target="_blank" rel="noopener noreferrer"></a><p><strong id="pair-code"></strong> · válido 10 minutos y para un solo acceso</p><button type="button" data-close="pair-dialog">Cerrar</button></dialog>
+<dialog id="history-dialog"><h2 id="history-heading"></h2><label>Revisión<select id="history-select"></select></label><pre id="history-text"></pre><button type="button" data-close="history-dialog">Cerrar</button></dialog>
+<dialog id="text-dialog"><h2 id="text-heading"></h2><pre id="text-body"></pre><button type="button" data-close="text-dialog">Cerrar</button></dialog>
+<input id="backup-file" type="file" accept=".zip" hidden>
+</body></html>
